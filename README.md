@@ -10,6 +10,6 @@ My personal portfolio showcasing software development, security, cloud and infra
 
 - **Azure Infrastructure Lab** — a developing Azure cloud infrastructure and security project.
 - **Secure App** — secure application development, authentication and access-control concepts.
-- **Home Lab** — virtualised infrastructure, networking and systems administration learning.
+- **Home Lab** — Ubuntu server running Dockerised services behind Tailscale, with monitoring, alerting and a TrueNAS/Proxmox upgrade planned.
 
 The site is a static HTML and CSS project, hosted with GitHub Pages.

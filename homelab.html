@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Home lab infrastructure by Robert Walton.">
+  <meta name="description" content="Home lab by Robert Walton: a Linux server running Dockerised services, reached only over Tailscale, with monitoring, alerting and a planned TrueNAS and Proxmox upgrade.">
   <title>Home Lab — Robert Walton</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -18,27 +18,74 @@
   </header>
   <main>
     <section class="page-intro">
-      <p class="eyebrow">Self-hosted infrastructure</p>
+      <p class="eyebrow">Self-hosted infrastructure · Linux · Networking</p>
       <h1>Home Lab</h1>
-      <p class="lead">A self-hosted environment for storage, media and containerised development workloads.</p>
+      <p class="lead">An Ubuntu server running Dockerised services, reached only over Tailscale, with monitoring and alerting. It is where I practise Linux administration, networking and security, and it also runs the family media server.</p>
     </section>
     <section class="content case-study">
       <div>
         <h2>Project focus</h2>
-        <p>The home lab is a practical, self-hosted platform used as a personal file system, a media server and a place to run my own code. It combines dependable day-to-day services with an environment for learning systems administration and infrastructure practices.</p>
-        <h2>How it is used</h2>
-        <ul class="tags" aria-label="Home lab uses">
-          <li>File storage</li><li>Jellyfin media playback</li><li>Containerised applications</li><li>Personal code workloads</li><li>Service monitoring</li><li>Backups</li>
+        <p>The home lab is my hands-on environment for Linux administration, networking, Docker, security and monitoring. It also runs services my family uses every day, so changes have to be deliberate. I work from the command line rather than GUIs so I understand how each piece works, and I treat it as an engineered environment rather than a collection of containers.</p>
+
+        <h2>Platform</h2>
+        <p>The server is a Dell XPS 9570 running Ubuntu Server LTS, with 16 GB RAM and a 500 GB NVMe SSD. It began as a proof of concept, and storage is now its main limitation. Services run as Docker Compose stacks, with their data kept together under <code>/srv/docker/</code>. Day-to-day administration uses a dedicated non-root account with sudo.</p>
+
+        <h2>Services</h2>
+        <div class="table-wrap">
+          <table class="access-table">
+            <thead><tr><th scope="col">Service</th><th scope="col">Role</th></tr></thead>
+            <tbody>
+              <tr><td>Jellyfin</td><td>Media server for films, TV and music, ripped from my own DVDs with MakeMKV and watched on a wired TV</td></tr>
+              <tr><td>Immich</td><td>Photo library, with the photo collection mounted read-only as an external library</td></tr>
+              <tr><td>File Browser</td><td>Web file manager for uploading media and photos</td></tr>
+              <tr><td>Homepage</td><td>Dashboard showing each service, with health badges from the Docker API</td></tr>
+              <tr><td>Uptime Kuma</td><td>Service monitoring with alerts to my phone</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Security &amp; remote access</h2>
+        <p>Nothing is exposed to the public internet. Remote access, including SSH, goes only through Tailscale, an encrypted WireGuard-based private network, so no ports are forwarded on the router. UFW runs on the host as a further layer of protection.</p>
+        <p>I'm also working through a hardening list:</p>
+        <ul class="practice-list">
+          <li>Make sure host firewall rules also apply to Docker-published ports, by binding each port to a specific interface or adding <code>DOCKER-USER</code> rules</li>
+          <li>Put a read-only Docker socket proxy in front of the dashboard, so it no longer has full access to the Docker API</li>
         </ul>
-        <h2>Infrastructure approach</h2>
-        <p>Services are isolated in containers where appropriate, making them easier to deploy, update and maintain. The setup provides a controlled place to run and test personal projects while keeping file storage and multimedia playback available as useful, everyday services.</p>
+
+        <h2>Monitoring &amp; alerting</h2>
+        <p>Uptime Kuma checks each service and sends failures to my phone through ntfy. If the monitoring itself goes down, it can't report anything, so a cron job pings Healthchecks.io on a schedule. If the pings stop, Healthchecks.io alerts me. This is a dead man's switch that runs outside the lab.</p>
+
+        <h2>Networking practice</h2>
+        <p>I use the lab for packet-level networking labs. So far I have captured ICMP traffic on the <code>tailscale0</code> interface with <code>tcpdump</code> and analysed it in Wireshark. Next, I'm capturing an HTTP request to Immich over the LAN and over Tailscale, to compare the plain-text and encrypted traffic.</p>
+
+        <h2>Upgrade roadmap</h2>
+        <ol class="practice-list">
+          <li><strong>Storage first:</strong> a self-built TrueNAS server with two 4 TB NAS drives in a ZFS mirror, made mostly from parts I already own, with a UPS managed by NUT for clean shutdowns during power cuts.</li>
+          <li><strong>Separate storage from compute:</strong> move media and photos onto the NAS and share them with the server over NFS. This also gives me proper backups.</li>
+          <li><strong>Virtualisation:</strong> replace the laptop with a small-form-factor PC running Proxmox, with an Ubuntu VM for Docker, a Home Assistant VM and isolated VMs for lab work.</li>
+          <li><strong>Later:</strong> Home Assistant to replace cloud-dependent smart plugs, Nextcloud, OPNsense, Vaultwarden and network-wide DNS filtering with Pi-hole or AdGuard Home.</li>
+        </ol>
+
+        <h2>How I work</h2>
+        <ul class="practice-list">
+          <li>Check the live configuration on the server before assuming anything</li>
+          <li>Make one change at a time, then test it and document it</li>
+          <li>Think through anything destructive before running it</li>
+          <li>Be clear about host paths versus container paths, and LAN versus Tailscale versus the public internet</li>
+        </ul>
+
+        <h2>Key technologies</h2>
+        <ul class="tags" aria-label="Key technologies">
+          <li>Ubuntu Server</li><li>Linux</li><li>Docker</li><li>Docker Compose</li><li>Tailscale</li><li>WireGuard</li><li>UFW</li><li>SSH</li><li>Uptime Kuma</li><li>ntfy</li><li>Healthchecks.io</li><li>cron</li><li>tcpdump</li><li>Wireshark</li><li>Jellyfin</li><li>Immich</li><li>LVM</li>
+        </ul>
       </div>
       <aside>
         <dl class="details">
-          <div><dt>Purpose</dt><dd>Self-hosted services</dd></div>
-          <div><dt>Storage</dt><dd>Personal file system</dd></div>
-          <div><dt>Media</dt><dd>Jellyfin playback</dd></div>
-          <div><dt>Development</dt><dd>Containerised code</dd></div>
+          <div><dt>Host</dt><dd>Ubuntu Server LTS</dd></div>
+          <div><dt>Workloads</dt><dd>Docker Compose stacks</dd></div>
+          <div><dt>Access</dt><dd>Tailscale only, no public exposure</dd></div>
+          <div><dt>Monitoring</dt><dd>Uptime Kuma, ntfy, dead man's switch</dd></div>
+          <div><dt>Next</dt><dd>TrueNAS (ZFS mirror), then Proxmox</dd></div>
         </dl>
       </aside>
     </section>
